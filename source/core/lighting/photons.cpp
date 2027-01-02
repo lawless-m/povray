@@ -889,9 +889,12 @@ void PhotonTrace::addSurfacePhoton(const Vector3d& Point, const Vector3d& Origin
 
     // first, compensate for POV's weird light attenuation
     LightSource *photonLight = threadData->photonSourceLight;
-    if ((photonLight->Fade_Power > 0.0) && (fabs(photonLight->Fade_Distance) > EPSILON))
+    if (photonLight->Fade_Power > 0.0)
     {
-        Attenuation = 2.0 / (1.0 + pow(threadData->photonDepth / photonLight->Fade_Distance, photonLight->Fade_Power));
+        if (fabs(photonLight->Fade_Distance) >= EPSILON)
+            Attenuation = 2.0 / (1.0 + pow(threadData->photonDepth / photonLight->Fade_Distance, photonLight->Fade_Power));
+        else
+            Attenuation = pow(threadData->photonDepth, -photonLight->Fade_Power);
     }
     else
         Attenuation = 1;
@@ -980,8 +983,13 @@ void PhotonMediaFunction::addMediaPhoton(const Vector3d& Point, const Vector3d& 
     // first, compensate for POV's weird light attenuation
     // TODO CLARIFY - what *exactly* does this compensate for (and how)??
     LightSource *photonLight = threadData->photonSourceLight;
-    if ((photonLight->Fade_Power > 0.0) && (fabs(photonLight->Fade_Distance) > EPSILON))
-        Attenuation = 2.0 / (1.0 + pow((threadData->photonDepth+depthDiff) / photonLight->Fade_Distance, photonLight->Fade_Power));
+    if (photonLight->Fade_Power > 0.0)
+    {
+        if (fabs(photonLight->Fade_Distance) >= EPSILON)
+            Attenuation = 2.0 / (1.0 + pow((threadData->photonDepth+depthDiff) / photonLight->Fade_Distance, photonLight->Fade_Power));
+        else
+            Attenuation = pow(threadData->photonDepth+depthDiff, -photonLight->Fade_Power);
+    }
     else
         Attenuation = 1;
 

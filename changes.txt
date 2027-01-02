@@ -533,6 +533,10 @@ Reported via GitHub:
     clipped away, or taken away by another object in CSG, the walls behind it
     were missing. They are there now, which can take more time.
 
+  - #464 ("Photons do not work properly with true inverse power fading"):
+    photons from a light with a `fade_power` and a `fade_distance` of zero now
+    fade with the distance, as the light itself does.
+
 Reported via the Newsgroups:
 
   - <web.59fefd5f68f4d962ca73ee9d0@news.povray.org>
